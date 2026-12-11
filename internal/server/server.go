@@ -188,6 +188,9 @@ func (s *Server) Router() *gin.Engine {
 	api.GET("/authorizations", s.requireAuth, s.requirePATScope("audit:read"), s.listAuthorizations)
 	api.GET("/grants", s.requireAuth, s.requirePATScope("grants:read"), s.listGrants)
 	api.DELETE("/grants/:id", s.requireAuth, s.requirePATScope("grants:write"), s.requireCSRF, s.sensitiveRateLimit, s.revokeGrant)
+	// Downstream services (new-api) persist language preference here so SSO
+	// remains the single source of truth. Authenticated by the lifecycle HMAC.
+	api.PUT("/internal/locale", s.internalUpdateLocale)
 	api.GET("/profile", s.requireAuth, s.requirePATScope("profile"), s.profile)
 	api.PATCH("/profile", s.requireAuth, s.requirePATScope("profile:write"), s.requireCSRF, s.sensitiveRateLimit, s.updateProfile)
 	api.POST("/profile/emails/prepare", s.requireAuth, s.requireSession, s.requireCSRF, s.sensitiveRateLimit, s.prepareProfileEmail)
